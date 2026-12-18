@@ -12,7 +12,7 @@
       <a href="index.html" class="brand">&lt;/&gt; Kamana <span>Acharya</span></a>
       <ul class="nav-links">
         <li><a href="index.html">Home</a></li>
-        <li><a href="fullstack.html" class="active">Full Stack</a></li>
+        <li><a href="fullstack.html" class="active" aria-current="page">Full Stack</a></li>
         <li><a href="html.html">HTML</a></li>
         <li><a href="css.html">CSS</a></li>
         <li><a href="bootstrap.html">Bootstrap</a></li>
@@ -34,47 +34,48 @@
     <div class="grid-cards">
       <div class="card-custom">
         <h3>Front-End (Client Side)</h3>
-        <p>Built with HTML, CSS, Bootstrap, and JavaScript. Handles layout, accessibility, animations, and user interactions inside the browser.</p>
+        <p>Built with HTML, CSS, Bootstrap, and JavaScript. Handles layout, accessibility, animations, and user interactions inside the browser. It cannot be trusted to enforce prices or permissions, because users can edit client code in developer tools.</p>
       </div>
       <div class="card-custom">
         <h3>Back-End (Server Side)</h3>
-        <p>Built with languages like Node.js, Python, PHP, or Java. Processes business logic, validates data, handles logins, and exposes APIs.</p>
+        <p>Built with languages like Node.js, Python, PHP, or Java. Processes business logic, validates data, handles logins, and exposes APIs over HTTP using verbs such as GET (read) and POST (create).</p>
       </div>
       <div class="card-custom">
         <h3>Database (Data Layer)</h3>
-        <p>Stores persistent data using SQL (PostgreSQL, MySQL) or NoSQL (MongoDB). Allows data to be created, read, updated, and deleted (CRUD).</p>
+        <p>Stores persistent data using SQL (PostgreSQL, MySQL) or NoSQL (MongoDB). Allows data to be created, read, updated, and deleted (CRUD) and survives page refreshes and server restarts.</p>
       </div>
     </div>
 
     <section class="card-custom" style="margin-top:1.5rem;">
       <h2>Explore My Work: Cloud Workshop Booking Demo</h2>
       <p>
-        What happens when you book two Cloud Workshop seats ($40.00) in a browser-only estimator and refresh the page?
+        What happens when you book Cloud Workshop seats in a browser-only estimator and refresh the page?
         The booking disappears because client-side JavaScript memory is temporary unless a backend server and database persist it.
-        Click <strong>Run request</strong> below to trace how a browser fetches workshop seats over HTTP.
+        Book some seats, then click <strong>Run request</strong> below to trace how a browser talks to a server over HTTP.
       </p>
 
       <div class="demo-box">
         <h3 style="margin-bottom:0.5rem;">1. Browser-Only Seat Estimator ($20.00 / seat)</h3>
         <div class="demo-controls">
-          <label for="seatCount">Seats:</label>
-          <input type="number" id="seatCount" min="1" max="10" value="2" style="width:80px;" />
+          <label for="seatCount">Seats (1 to 10):</label>
+          <input type="number" id="seatCount" min="1" max="10" step="1" value="2" style="width:80px;" aria-describedby="bookingStatus" />
           <button type="button" class="btn-custom" id="bookSeatsBtn">Book Seats</button>
           <button type="button" class="btn-custom btn-outline" id="resetSeatsBtn">Simulate Page Refresh</button>
         </div>
-        <p id="bookingStatus" style="color:var(--text-muted); margin-bottom:1.25rem;">
+        <p id="bookingStatus" role="status" aria-live="polite" style="color:var(--text-muted); margin-bottom:1.25rem;">
           No seats booked in browser memory yet.
         </p>
 
         <h3 style="margin-bottom:0.5rem;">2. Trace the HTTP Request</h3>
         <div class="demo-controls">
+          <label for="httpMethod">Request type:</label>
           <select id="httpMethod">
             <option value="GET">GET /api/workshops/cloud (Fetch available seats)</option>
-            <option value="POST">POST /api/bookings (Save 2 seats / $40.00 to DB)</option>
+            <option value="POST">POST /api/bookings (Save your booked seats to the DB)</option>
           </select>
           <button type="button" class="btn-custom" id="runRequestBtn">Run request</button>
         </div>
-        <div id="httpTraceOutput" style="color:var(--text-muted); font-family:Consolas, monospace; font-size:0.9rem;">
+        <div id="httpTraceOutput" aria-live="polite" style="color:var(--text-muted); font-family:Consolas, monospace; font-size:0.9rem;">
           Click "Run request" to trace the browser &rarr; server &rarr; database cycle.
         </div>
       </div>
@@ -82,7 +83,12 @@
       <h3>How This Example Works</h3>
       <p>
         In the first part, booking seats stores the count in a plain JavaScript variable inside browser memory, so refreshing resets it to zero.
+        The input is validated before it is used: only whole numbers from 1 to 10 are accepted, and anything else shows an error message.
+      </p>
+      <p>
         In the second part, clicking <strong>Run request</strong> demonstrates how a real full stack web app sends HTTP <code>GET</code> or <code>POST</code> requests to a backend server and database so data persists across refreshes.
+        The POST trace uses your live seat count and total, so you can see the exact data that would be sent to the server.
+        In a real system the server would recalculate the price itself and never trust a total sent from the browser.
       </p>
     </section>
 
@@ -98,6 +104,8 @@
 
   <script>
     const PRICE_PER_SEAT = 20.00;
+    const MIN_SEATS = 1;
+    const MAX_SEATS = 10;
     let bookedSeats = 0;
 
     const seatCountInput = document.getElementById("seatCount");
@@ -105,8 +113,27 @@
     const resetSeatsBtn = document.getElementById("resetSeatsBtn");
     const bookingStatus = document.getElementById("bookingStatus");
 
+    // Returns a valid whole number of seats, or null if the input is invalid.
+    function getValidSeats() {
+      const raw = seatCountInput.value.trim();
+      const qty = Number(raw);
+      if (raw === "" || !Number.isInteger(qty) || qty < MIN_SEATS || qty > MAX_SEATS) {
+        return null;
+      }
+      return qty;
+    }
+
+    function showSeatError() {
+      bookingStatus.style.color = "#ef4444";
+      bookingStatus.textContent = `Please enter a whole number of seats between ${MIN_SEATS} and ${MAX_SEATS}.`;
+    }
+
     bookSeatsBtn.addEventListener("click", () => {
-      const qty = parseInt(seatCountInput.value, 10) || 1;
+      const qty = getValidSeats();
+      if (qty === null) {
+        showSeatError();
+        return;
+      }
       bookedSeats = qty;
       const total = (bookedSeats * PRICE_PER_SEAT).toFixed(2);
       bookingStatus.style.color = "#f59e0b";
@@ -123,25 +150,43 @@
     const httpMethod = document.getElementById("httpMethod");
     const httpTraceOutput = document.getElementById("httpTraceOutput");
 
-    const traces = {
-      GET: [
-        "1. [Browser] Sends HTTP GET /api/workshops/cloud",
-        "2. [Server] Express/Node API validates request and checks database",
-        "3. [Database] SELECT seats_available, price FROM workshops WHERE id = 'cloud';",
-        '4. [Response] 200 OK -> { "workshop": "Cloud Workshop", "seats_available": 12, "price": 20.00 }',
-        "5. [UI Update] Browser displays live seat count to the user."
-      ],
-      POST: [
-        '1. [Browser] Sends HTTP POST /api/bookings with { "seats": 2, "total": 40.00 }',
-        "2. [Server] Validates payment amount and seat availability",
-        "3. [Database] INSERT INTO bookings (workshop, seats, total) VALUES ('cloud', 2, 40.00);",
+    const GET_TRACE = [
+      "1. [Browser] Sends HTTP GET /api/workshops/cloud",
+      "2. [Server] Express/Node API validates request and checks database",
+      "3. [Database] SELECT seats_available, price FROM workshops WHERE id = 'cloud';",
+      '4. [Response] 200 OK -> { "workshop": "Cloud Workshop", "seats_available": 12, "price": 20.00 }',
+      "5. [UI Update] Browser displays live seat count to the user."
+    ];
+
+    // POST trace is built from the live booking, not hardcoded values.
+    function buildPostTrace(seats) {
+      const total = (seats * PRICE_PER_SEAT).toFixed(2);
+      return [
+        `1. [Browser] Sends HTTP POST /api/bookings with { "seats": ${seats}, "total": ${total} }`,
+        "2. [Server] Recalculates the price itself, then validates seat availability",
+        `3. [Database] INSERT INTO bookings (workshop, seats, total) VALUES ('cloud', ${seats}, ${total});`,
         '4. [Response] 201 Created -> { "booking_id": "BK-104", "status": "confirmed" }',
         "5. [UI Update] Booking is now permanently saved—even if the user refreshes the page."
-      ]
-    };
+      ];
+    }
 
     runRequestBtn.addEventListener("click", () => {
-      const steps = traces[httpMethod.value];
+      let steps;
+
+      if (httpMethod.value === "POST") {
+        // Use the booked seats if there are any, otherwise the current valid input.
+        const seats = bookedSeats > 0 ? bookedSeats : getValidSeats();
+        if (seats === null) {
+          httpTraceOutput.textContent = `Cannot build the POST request: enter a whole number of seats between ${MIN_SEATS} and ${MAX_SEATS} first.`;
+          httpTraceOutput.style.color = "#ef4444";
+          return;
+        }
+        steps = buildPostTrace(seats);
+      } else {
+        steps = GET_TRACE;
+      }
+
+      httpTraceOutput.style.color = "var(--text-muted)";
       httpTraceOutput.innerHTML = "";
       steps.forEach((step, idx) => {
         const div = document.createElement("div");
