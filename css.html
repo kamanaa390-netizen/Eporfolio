@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3. CSS | Kamana Acharya</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .preview-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 1rem;
+    }
+    .preview-box {
+      flex: 1 1 120px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 1.25rem;
+      text-align: center;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav-container" aria-label="Main Navigation">
+      <a href="index.html" class="brand">&lt;/&gt; Kamana <span>Acharya</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="fullstack.html">Full Stack</a></li>
+        <li><a href="html.html">HTML</a></li>
+        <li><a href="css.html" class="active">CSS</a></li>
+        <li><a href="bootstrap.html">Bootstrap</a></li>
+        <li><a href="javascript.html">JavaScript</a></li>
+        <li><a href="index.html#education">Education</a></li>
+        <li><a href="index.html#technologies">Technologies</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container-custom">
+    <span class="badge-tag">Section 3 of 5</span>
+    <h1>CSS (Cascading Style Sheets)</h1>
+    <p style="color:var(--text-muted); margin:0.75rem 0 1.5rem;">
+      CSS controls the visual presentation, layout, spacing, colors, and responsiveness of HTML documents. Modern CSS uses <strong>Flexbox</strong>, <strong>CSS Grid</strong>, and <strong>custom properties (variables)</strong> so websites adapt cleanly across phones, tablets, and desktops.
+    </p>
+
+    <section class="card-custom">
+      <h2>Working Example: Live CSS Flexbox &amp; Styling Playground</h2>
+      <p>Adjust the controls below to modify CSS properties in real time:</p>
+
+      <div class="demo-box">
+        <div class="demo-controls">
+          <label>Gap: <span id="gapVal">16px</span>
+            <input type="range" id="gapSlider" min="4" max="40" value="16" />
+          </label>
+          <label>Border Radius: <span id="radiusVal">10px</span>
+            <input type="range" id="radiusSlider" min="0" max="40" value="10" />
+          </label>
+          <label>Color:
+            <select id="colorSelect">
+              <option value="#38bdf8">Sky Blue</option>
+              <option value="#22c55e">Emerald</option>
+              <option value="#f59e0b">Amber</option>
+              <option value="#a78bfa">Violet</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="preview-grid" id="previewGrid">
+          <div class="preview-box">Box 1</div>
+          <div class="preview-box">Box 2</div>
+          <div class="preview-box">Box 3</div>
+        </div>
+      </div>
+
+      <h3>How This Example Works</h3>
+      <p>
+        The three boxes live inside a Flexbox container (<code>display: flex; flex-wrap: wrap;</code>). When you move the sliders or choose a new color, JavaScript updates the container's <code>gap</code> property and each box's <code>border-radius</code> and <code>background-color</code> immediately.
+      </p>
+    </section>
+
+    <div class="page-nav">
+      <a href="html.html" class="btn-custom btn-outline">&larr; HTML</a>
+      <a href="bootstrap.html" class="btn-custom">Next: Bootstrap &rarr;</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Kamana Acharya • University of Sunderland • CET138 Full Stack Development ePortfolio
+  </footer>
+
+  <script>
+    const gapSlider = document.getElementById("gapSlider");
+    const radiusSlider = document.getElementById("radiusSlider");
+    const colorSelect = document.getElementById("colorSelect");
+    const previewGrid = document.getElementById("previewGrid");
+    const boxes = document.querySelectorAll(".preview-box");
+    const gapVal = document.getElementById("gapVal");
+    const radiusVal = document.getElementById("radiusVal");
+
+    function updateStyles() {
+      previewGrid.style.gap = `${gapSlider.value}px`;
+      gapVal.textContent = `${gapSlider.value}px`;
+      radiusVal.textContent = `${radiusSlider.value}px`;
+      boxes.forEach((box) => {
+        box.style.borderRadius = `${radiusSlider.value}px`;
+        box.style.backgroundColor = colorSelect.value;
+      });
+    }
+
+    gapSlider.addEventListener("input", updateStyles);
+    radiusSlider.addEventListener("input", updateStyles);
+    colorSelect.addEventListener("change", updateStyles);
+  </script>
+</body>
+</html>

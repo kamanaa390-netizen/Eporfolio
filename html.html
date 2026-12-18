@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. HTML | Kamana Acharya</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav-container" aria-label="Main Navigation">
+      <a href="index.html" class="brand">&lt;/&gt; Kamana <span>Acharya</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="fullstack.html">Full Stack</a></li>
+        <li><a href="html.html" class="active">HTML</a></li>
+        <li><a href="css.html">CSS</a></li>
+        <li><a href="bootstrap.html">Bootstrap</a></li>
+        <li><a href="javascript.html">JavaScript</a></li>
+        <li><a href="index.html#education">Education</a></li>
+        <li><a href="index.html#technologies">Technologies</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container-custom">
+    <span class="badge-tag">Section 2 of 5</span>
+    <h1>HTML (HyperText Markup Language)</h1>
+    <p style="color:var(--text-muted); margin:0.75rem 0 1.5rem;">
+      HTML defines the structure and meaning of a web page. Using <strong>semantic HTML5 elements</strong> (<code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;footer&gt;</code>) improves SEO, screen-reader accessibility, and code maintainability.
+    </p>
+
+    <section class="card-custom">
+      <h2>Working Example: Semantic HTML5 Form with Native Validation</h2>
+      <p>Try submitting this form empty or with an invalid email to test built-in HTML5 validation (<code>required</code>, <code>type="email"</code>, <code>minlength</code>).</p>
+
+      <div class="demo-box">
+        <form id="demoContactForm" style="display:grid; gap:0.9rem; max-width:520px;">
+          <div>
+            <label for="fullName" style="display:block; margin-bottom:0.3rem;">Full Name *</label>
+            <input type="text" id="fullName" name="fullName" placeholder="e.g., Kamana Acharya" required minlength="2" style="width:100%;" />
+          </div>
+          <div>
+            <label for="emailAddr" style="display:block; margin-bottom:0.3rem;">Email Address *</label>
+            <input type="email" id="emailAddr" name="emailAddr" placeholder="you@example.com" required style="width:100%;" />
+          </div>
+          <div>
+            <label for="roleSelect" style="display:block; margin-bottom:0.3rem;">Role Interest</label>
+            <select id="roleSelect" name="roleSelect" style="width:100%;">
+              <option value="Junior Full Stack">Junior Full Stack Developer</option>
+              <option value="Front-End">Front-End Developer</option>
+              <option value="Back-End">Back-End Developer</option>
+            </select>
+          </div>
+          <div>
+            <label for="messageBox" style="display:block; margin-bottom:0.3rem;">Message *</label>
+            <textarea id="messageBox" name="messageBox" rows="3" placeholder="Write a short message..." required style="width:100%;"></textarea>
+          </div>
+          <button type="submit" class="btn-custom" style="width:fit-content;">Submit Form</button>
+        </form>
+        <p id="formFeedback" style="margin-top:0.85rem; color:var(--success); font-weight:600;"></p>
+      </div>
+
+      <h3>How This Example Works</h3>
+      <p>
+        Each input is paired with a matching <code>&lt;label for="..."&gt;</code> for accessibility. Native HTML5 attributes validate user input before submission, and the small script intercepts the <code>submit</code> event so you can see confirmation without reloading the page.
+      </p>
+    </section>
+
+    <div class="page-nav">
+      <a href="fullstack.html" class="btn-custom btn-outline">&larr; Full Stack</a>
+      <a href="css.html" class="btn-custom">Next: CSS &rarr;</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Kamana Acharya • University of Sunderland • CET138 Full Stack Development ePortfolio
+  </footer>
+
+  <script>
+    const form = document.getElementById("demoContactForm");
+    const feedback = document.getElementById("formFeedback");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = document.getElementById("fullName").value.trim();
+      const role = document.getElementById("roleSelect").value;
+      feedback.textContent = `Thank you, ${name}! Your message regarding "${role}" passed HTML5 validation.`;
+      form.reset();
+    });
+  </script>
+</body>
+</html>

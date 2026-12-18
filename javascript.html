@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. JavaScript | Kamana Acharya</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .task-list {
+      list-style: none;
+      margin-top: 1rem;
+      display: grid;
+      gap: 0.6rem;
+    }
+    .task-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .task-item.done span {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    .task-actions {
+      display: flex;
+      gap: 0.4rem;
+    }
+    .btn-sm {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav-container" aria-label="Main Navigation">
+      <a href="index.html" class="brand">&lt;/&gt; Kamana <span>Acharya</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="fullstack.html">Full Stack</a></li>
+        <li><a href="html.html">HTML</a></li>
+        <li><a href="css.html">CSS</a></li>
+        <li><a href="bootstrap.html">Bootstrap</a></li>
+        <li><a href="javascript.html" class="active">JavaScript</a></li>
+        <li><a href="index.html#education">Education</a></li>
+        <li><a href="index.html#technologies">Technologies</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container-custom">
+    <span class="badge-tag">Section 5 of 5</span>
+    <h1>JavaScript</h1>
+    <p style="color:var(--text-muted); margin:0.75rem 0 1.5rem;">
+      JavaScript brings web pages to life by handling user events, updating the DOM dynamically, validating data, managing application state, and communicating with APIs asynchronously.
+    </p>
+
+    <section class="card-custom">
+      <h2>Working Example: Interactive Task Manager (DOM + State)</h2>
+      <p>Add new tasks, mark them as completed, or delete them. All changes update dynamically in real time without reloading the page.</p>
+
+      <div class="demo-box">
+        <form id="taskForm" class="demo-controls" style="margin-bottom:0.5rem;">
+          <input type="text" id="taskInput" placeholder="Enter a new task..." style="flex:1; min-width:200px;" required />
+          <button type="submit" class="btn-custom">Add Task</button>
+        </form>
+        <p id="taskCount" style="font-size:0.88rem; color:var(--text-muted);">Total tasks: 2</p>
+        <ul id="taskList" class="task-list"></ul>
+      </div>
+
+      <h3>How This Example Works</h3>
+      <p>
+        JavaScript stores tasks in an array of objects (<code>{ id, text, done }</code>). Whenever you add, toggle, or delete a task, the script updates the array and calls <code>renderTasks()</code> to rebuild the DOM list dynamically and recalculate the total task count.
+      </p>
+    </section>
+
+    <div class="page-nav">
+      <a href="bootstrap.html" class="btn-custom btn-outline">&larr; Bootstrap</a>
+      <a href="index.html" class="btn-custom">Back to Home</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Kamana Acharya • University of Sunderland • CET138 Full Stack Development ePortfolio
+  </footer>
+
+  <script>
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+    const taskCount = document.getElementById("taskCount");
+
+    let tasks = [
+      { id: 1, text: "Test all 5 CET138 portfolio pages", done: true },
+      { id: 2, text: "Zip folder and submit to Canvas", done: false }
+    ];
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+      tasks.forEach((task) => {
+        const li = document.createElement("li");
+        li.className = `task-item ${task.done ? "done" : ""}`;
+
+        const label = document.createElement("span");
+        label.textContent = task.text;
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "btn-custom btn-sm";
+        toggleBtn.textContent = task.done ? "Undo" : "Done";
+        toggleBtn.addEventListener("click", () => {
+          task.done = !task.done;
+          renderTasks();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-custom btn-outline btn-sm";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          tasks = tasks.filter((t) => t.id !== task.id);
+          renderTasks();
+        });
+
+        actions.append(toggleBtn, delBtn);
+        li.append(label, actions);
+        taskList.appendChild(li);
+      });
+
+      const remaining = tasks.filter((t) => !t.done).length;
+      taskCount.textContent = `Total tasks: ${tasks.length} (${remaining} remaining)`;
+    }
+
+    taskForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = taskInput.value.trim();
+      if (!text) return;
+      tasks.push({ id: Date.now(), text, done: false });
+      taskInput.value = "";
+      renderTasks();
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
